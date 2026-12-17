@@ -28,9 +28,7 @@ a { color: var(--accent); }
 .brand strong { display: block; font-size: 1.1rem; letter-spacing: .025em; }
 .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: .8rem; }
 .sidebar .brand small { color: #bccce1; }
-.brand-mark { width: 42px; height: 42px; flex: none; display: grid; place-content: center; gap: 3px; background: #265eb7; border-radius: 12px; }
-.brand-mark i { width: 19px; height: 5px; border: 1px solid #cde0ff; border-radius: 2px; transform: skewX(-25deg); }
-.brand-mark i:last-child { background: #c5dcff; }
+.brand-mark { width: 42px; height: 42px; flex: none; border-radius: 26%; }
 .nav { display: grid; gap: 20px; margin-top: 20px; }
 .nav-group { display: grid; gap: 4px; }
 .nav-heading { color: #b4c3d7; font-size: .875rem; padding: 8px 11px 4px; }
@@ -317,7 +315,6 @@ dialog::backdrop { background: #142d27a6; }
 /* 问答工作台 */
 :root { --accent: #195dc4; --accent-dark: #144689; --tint: #edf4ff; --line: #dde5ef; }
 .sidebar { background: linear-gradient(169deg, #142e50, #0b1f39 72%); }
-.brand-mark { background: linear-gradient(140deg, #408cff, #154bb5); }
 .nav a[aria-current] { background: #245595; }
 .chart-icon { border: 0; background: linear-gradient(currentColor,currentColor) left bottom / 3px 47%,
   linear-gradient(currentColor,currentColor) center bottom / 3px 100%,linear-gradient(currentColor,currentColor) right bottom / 3px 72%; background-repeat:no-repeat; }

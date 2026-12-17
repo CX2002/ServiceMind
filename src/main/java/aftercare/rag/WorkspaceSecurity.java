@@ -30,7 +30,7 @@ class WorkspaceSecurity {
         return http
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/workspace.css", "/workspace.js",
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/servicemind.svg", "/workspace.css", "/workspace.js",
                                 "/account.js", "/administration.js", "/tickets.js", "/operations.js", "/api/session").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/setup", "/login").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

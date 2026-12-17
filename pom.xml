@@ -7,8 +7,10 @@
     <version>3.5.8</version>
   </parent>
   <groupId>aftercare</groupId>
-  <artifactId>java-rag</artifactId>
+  <artifactId>servicemind</artifactId>
   <version>0.1.0</version>
+  <name>ServiceMind</name>
+  <description>ServiceMind｜基于 RAG 的企业智能售后知识库系统</description>
   <properties>
     <java.version>21</java.version>
     <spring-ai.version>1.1.8</spring-ai.version>

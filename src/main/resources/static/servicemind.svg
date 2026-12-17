@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>ServiceMind</title>
+  <defs><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#408cff"/><stop offset="1" stop-color="#154bb5"/></linearGradient></defs>
+  <rect width="48" height="48" rx="13" fill="url(#blue)"/>
+  <path d="M33 12H19a6 6 0 0 0 0 12h10a6 6 0 0 1 0 12H15" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="33" cy="12" r="4" fill="#7ef3dc"/>
+</svg>

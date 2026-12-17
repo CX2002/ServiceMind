@@ -8,6 +8,8 @@ server:
         http-only: true
         same-site: strict
 spring:
+  application:
+    name: servicemind
   datasource:
     url: jdbc:h2:file:${RAG_WORKSPACE_DB:./data/workspace}
     username: sa
