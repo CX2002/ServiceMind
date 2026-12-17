@@ -1,0 +1,63 @@
+server:
+  address: 127.0.0.1
+  port: ${RAG_PORT:8081}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: strict
+spring:
+  datasource:
+    url: jdbc:h2:file:${RAG_WORKSPACE_DB:./data/workspace}
+    username: sa
+  sql:
+    init:
+      mode: always
+  http:
+    client:
+      connect-timeout: 5s
+      read-timeout: 180s
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+  ai:
+    retry:
+      max-attempts: ${RAG_MODEL_ATTEMPTS:1}
+      backoff:
+        initial-interval: 1s
+        multiplier: 2
+    openai:
+      api-key: ollama
+      base-url: ${RAG_OLLAMA_URL:http://127.0.0.1:11435}
+      chat:
+        options:
+          model: ${RAG_CHAT_MODEL:qwen2.5:3b}
+          temperature: 0
+          max-tokens: ${RAG_MAX_TOKENS:384}
+          response-format:
+            type: JSON_OBJECT
+      embedding:
+        options:
+          model: ${RAG_EMBEDDING_MODEL:qwen3-embedding:0.6b}
+    vectorstore:
+      milvus:
+        client:
+          host: ${MILVUS_HOST:localhost}
+          port: ${MILVUS_PORT:19530}
+          username: ${MILVUS_USERNAME:}
+          password: ${MILVUS_PASSWORD:}
+        database-name: ${MILVUS_DATABASE:default}
+        collection-name: ${MILVUS_COLLECTION:aftercare_java_qwen3_1024}
+        embedding-dimension: ${RAG_EMBEDDING_DIMENSION:1024}
+        metric-type: COSINE
+        initialize-schema: true
+rag:
+  index-path: ${RAG_KEYWORD_INDEX:./data/keyword-index-qwen3}
+  vector-threshold: ${RAG_VECTOR_THRESHOLD:0.55}
+  rerank:
+    url: ${RAG_RERANK_URL:http://127.0.0.1:8092/rerank}

@@ -1,0 +1,109 @@
+name: aftercare-java-rag
+services:
+  milvus:
+    image: milvusdb/milvus:v2.6.26
+    command: [milvus, run, standalone]
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      COMMON_STORAGETYPE: local
+      DEPLOY_MODE: STANDALONE
+      GOMAXPROCS: "4"
+    volumes:
+      - milvus-data:/var/lib/milvus
+      - ./embedEtcd.yaml:/milvus/configs/embedEtcd.yaml:ro
+    healthcheck:
+      test: [CMD, curl, -fsS, "http://localhost:9091/healthz"]
+      interval: 5s
+      timeout: 4s
+      start_period: 45s
+      retries: 12
+
+  reranker:
+    profiles: [app]
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    environment:
+      HF_HUB_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      RAYON_NUM_THREADS: "4"
+    command: [--model-id, /data/bge-reranker-base, --tokenization-workers, "2", --max-concurrent-requests, "16",
+      --max-batch-tokens, "512", --max-batch-requests, "1", --max-client-batch-size, "12"]
+    mem_limit: 1800m
+    volumes:
+      - reranker-model-data:/data:ro
+    healthcheck:
+      test: [CMD, curl, -fsS, "http://127.0.0.1:80/health"]
+      interval: 5s
+      timeout: 5s
+      start_period: 240s
+      retries: 12
+
+  model-prepare-reranker:
+    profiles: [prepare]
+    image: curlimages/curl:8.17.0
+    user: "0:0"
+    entrypoint: [/bin/sh, /prepare-reranker.sh]
+    volumes:
+      - reranker-model-data:/data
+      - ./scripts/prepare-reranker.sh:/prepare-reranker.sh:ro
+    networks: [model-download]
+
+  api:
+    profiles: [app]
+    build: .
+    mem_limit: 768m
+    depends_on:
+      milvus:
+        condition: service_healthy
+      reranker:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      JAVA_TOOL_OPTIONS: -Xmx384m -XX:MaxDirectMemorySize=160m -XX:ActiveProcessorCount=4 -Djava.net.preferIPv4Stack=true
+      SPRING_AI_VECTORSTORE_MILVUS_CLIENT_CONNECTTIMEOUTMS: "45000"
+      MILVUS_HOST: milvus
+      MILVUS_COLLECTION: ${MILVUS_COLLECTION:-aftercare_java_qwen3_1024}
+      RAG_OLLAMA_URL: http://web:11434
+      RAG_MAX_TOKENS: ${RAG_MAX_TOKENS:-384}
+      RAG_MODEL_ATTEMPTS: ${RAG_MODEL_ATTEMPTS:-1}
+      RAG_CHAT_MODEL: ${RAG_CHAT_MODEL:-qwen2.5:3b}
+      RAG_EMBEDDING_MODEL: ${RAG_EMBEDDING_MODEL:-qwen3-embedding:0.6b}
+      RAG_EMBEDDING_DIMENSION: ${RAG_EMBEDDING_DIMENSION:-1024}
+      RAG_VECTOR_THRESHOLD: ${RAG_VECTOR_THRESHOLD:-0.55}
+      RAG_RERANK_URL: http://reranker:80/rerank
+      RAG_KEYWORD_INDEX: /app/data/${MILVUS_COLLECTION:-aftercare_java_qwen3_1024}
+      RAG_WORKSPACE_DB: /app/data/workspace
+    volumes:
+      - keyword-data-local:/app/data
+
+  web:
+    profiles: [app]
+    image: nginx:1.28-alpine
+    depends_on:
+      api:
+        condition: service_started
+        restart: true
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [default, web-ingress]
+    ports:
+      - "127.0.0.1:${RAG_PORT:-8081}:8080"
+    healthcheck:
+      test: [CMD, wget, -q, --spider, "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 4s
+      start_period: 45s
+      retries: 12
+
+volumes:
+  milvus-data:
+  keyword-data-local:
+  reranker-model-data:
+
+networks:
+  default:
+    name: aftercare-java-rag_runtime
+    internal: true
+  model-download:
+  web-ingress:

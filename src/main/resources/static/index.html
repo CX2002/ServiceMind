@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="企业售后知识库，上传资料并查看带引用的售后回答。">
+  <title>企业售后知识库</title>
+  <link rel="stylesheet" href="/workspace.css">
+  <script src="/workspace.js" type="module"></script>
+</head>
+<body>
+  <main id="account-view" class="account-view" aria-labelledby="account-title">
+    <div class="account-card panel">
+      <a class="brand" href="#ask">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>售后知识库</strong><small>知识工作台</small></span>
+      </a>
+      <h1 id="account-title">登录</h1>
+      <p id="account-description" class="muted"></p>
+      <form id="account-form" hidden>
+        <label for="account-name">账号</label>
+        <input id="account-name" name="username" autocomplete="username" required maxlength="40">
+        <label for="account-password">密码</label>
+        <input id="account-password" name="password" type="password" autocomplete="current-password" required maxlength="72">
+        <button class="button primary" type="submit" id="account-submit">登录</button>
+      </form>
+      <p id="account-status" class="form-status" role="status">正在加载登录信息…</p>
+      <button class="button secondary" type="button" id="retry-account" hidden>重新加载</button>
+    </div>
+  </main>
+  <div class="shell" id="workspace-shell" hidden>
+    <aside class="sidebar" aria-label="工作台导航">
+      <a class="brand" href="#ask">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>售后知识库</strong><small>知识工作台</small></span>
+      </a>
+      <nav class="nav">
+        <div class="nav-group">
+          <a href="#profile" data-view="profile"><span class="icon user-icon" aria-hidden="true"></span>个人中心</a>
+          <a href="#ask" data-view="ask" aria-current="page"><span class="icon bubble" aria-hidden="true"></span>知识问答</a>
+          <a href="#tickets" data-view="tickets"><span class="icon topic-icon" aria-hidden="true"></span>售后工单</a>
+          <a href="#documents" data-view="documents"><span class="icon files" aria-hidden="true"></span>资料中心</a>
+        </div>
+        <div class="nav-group" id="admin-nav" hidden>
+          <span class="nav-heading">系统管理</span>
+          <a href="#users" data-view="users"><span class="icon user-icon" aria-hidden="true"></span>用户管理</a>
+          <a href="#operations" data-view="operations"><span class="icon chart-icon" aria-hidden="true"></span>运营看板</a>
+          <a href="#logs" data-view="logs"><span class="icon files" aria-hidden="true"></span>日志管理</a>
+          <a href="#terms" data-view="terms"><span class="icon shield-icon" aria-hidden="true"></span>敏感词管理</a>
+          <a href="#topics" data-view="topics"><span class="icon topic-icon" aria-hidden="true"></span>热词管理</a>
+        </div>
+      </nav>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <span class="breadcrumb" id="breadcrumb">知识问答</span>
+        <div class="header-actions">
+          <button class="button primary" id="open-upload" type="button" hidden><span aria-hidden="true">＋</span> 上传资料</button>
+          <span id="signed-in-user"></span>
+          <button class="button secondary" id="sign-out" type="button">退出登录</button>
+        </div>
+      </header>
+      <main>
+        <section id="profile-view" aria-labelledby="profile-title" hidden>
+          <div class="page-intro"><h1 id="profile-title">个人中心</h1></div>
+          <section class="panel profile-panel" aria-label="登录信息">
+            <div class="panel-heading"><h2>登录信息</h2></div>
+            <dl class="profile-details">
+              <div><dt>账号</dt><dd id="profile-name"></dd></div>
+              <div><dt>角色</dt><dd id="profile-role"></dd></div>
+            </dl>
+          </section>
+        </section>
+        <section id="ask-view" aria-labelledby="ask-title">
+          <div class="page-intro">
+            <h1 id="ask-title">知识问答</h1>
+            <p>选择检索范围，输入型号或故障现象。点击回答下方的引用可核对原文。</p>
+          </div>
+          <div class="ask-layout">
+            <section class="panel ask-panel" aria-labelledby="chat-title">
+              <div class="panel-heading">
+                <h2 id="chat-title" class="conversation-title">新对话</h2>
+                <button type="button" id="new-conversation" class="button secondary">＋ 新建对话</button>
+              </div>
+              <div class="library-scope">
+                <label for="library-select">检索范围</label>
+                <select id="library-select"><option value="">全部资料</option></select>
+                <span id="library-size"></span>
+              </div>
+              <div id="starter" class="starter" hidden>
+                <div id="guided-questions" hidden>
+                  <h3>可以这样问</h3>
+                  <div id="guided-list"></div>
+                </div>
+                <p id="hot-heading">常见问题</p>
+                <div class="suggestions" id="hot-questions"></div>
+              </div>
+              <div id="answers" class="answers" role="log" aria-label="当前对话" aria-live="polite"></div>
+              <form id="ask-form" class="ask-form">
+                <label class="sr-only" for="question">输入你的售后问题</label>
+                <textarea id="question" name="question" rows="3" maxlength="1000" placeholder="输入售后问题，按 Ctrl + Enter 发送…" required></textarea>
+                <div class="composer-footer">
+                  <label class="scope">适用型号
+                    <select id="question-product" name="product"><option value="">自动识别</option></select>
+                  </label>
+                  <button type="submit" class="button primary" id="send">提问</button>
+                </div>
+              </form>
+              <p id="ask-status" class="form-status" role="status"></p>
+            </section>
+            <div class="ask-side">
+              <aside class="panel history-panel" aria-labelledby="history-title">
+                <div class="panel-heading"><h2 id="history-title">历史对话</h2></div>
+                <div class="history-search"><input id="history-filter" type="search" aria-label="搜索对话标题" placeholder="搜索对话标题" autocomplete="off"></div>
+                <p id="history-empty" class="form-status" role="status" hidden>没有匹配的对话。</p>
+                <p id="history-status" class="form-status" role="status"></p>
+                <button type="button" id="retry-history" class="text-button" hidden>重新加载</button>
+                <ul id="conversation-list" class="recent-docs"></ul>
+              </aside>
+              <aside class="panel library-panel" aria-labelledby="library-title">
+                <div class="panel-heading"><h2 id="library-title">资料库</h2><a href="#documents">查看全部</a></div>
+                <p id="library-summary" class="muted" role="status">正在加载资料…</p>
+                <ul id="recent-docs" class="recent-docs"></ul>
+              </aside>
+            </div>
+          </div>
+        </section>
+        <section id="operations-view" aria-labelledby="operations-title" hidden>
+          <div class="page-intro"><div class="ops-heading"><h1 id="operations-title">运营看板</h1>
+            <button id="ops-refresh" class="button secondary" type="button">刷新数据</button></div>
+            <p id="ops-status" role="status"></p></div>
+          <details class="panel ops-group benchmark">
+            <summary>检索评测 · 31 份教学手册 / 100 题</summary>
+            <p class="ops-hint">开始后将导入项目内置模拟手册并建立评测库，同内容复用索引。资料对所有用户可检索。测试不调用回答模型，不写入问答历史。结果在服务重启后清空，请及时导出。</p>
+            <div class="ops-heading">
+              <button id="bench-start" class="button primary" type="button">导入并开始评测</button>
+              <button id="bench-export" class="button secondary" type="button" disabled>导出评测 CSV</button>
+            </div>
+            <p id="bench-status" role="status"></p>
+            <progress id="bench-progress" aria-label="评测进度" max="131" value="0"></progress>
+            <div id="bench-results"></div>
+          </details>
+          <div id="ops-content"></div>
+        </section>
+        <section id="tickets-view" aria-labelledby="tickets-title" hidden>
+          <div class="page-intro"><h1 id="tickets-title">售后工单</h1><p id="ticket-intro"></p></div>
+          <div class="panel">
+            <div class="panel-heading ticket-tools">
+              <div id="ticket-filters" role="group" aria-label="按工单状态筛选"></div>
+              <button class="button secondary" id="ticket-refresh" type="button">刷新工单</button>
+            </div>
+            <p id="ticket-status" role="status"></p>
+            <div id="ticket-list"></div>
+          </div>
+        </section>
+        <section id="admin-view" aria-labelledby="admin-title" hidden>
+          <div class="page-intro"><h1 id="admin-title">用户管理</h1></div>
+          <section class="panel table-panel admin-panel" aria-labelledby="admin-section-title">
+            <form id="log-search" class="log-search" hidden>
+              <label>账号 <input type="search" id="log-actor" maxlength="40" placeholder="输入完整账号"></label>
+              <label>操作类型 <select id="log-filter"></select></label>
+              <label>操作结果 <select id="log-result">
+                <option value="">全部结果</option><option value="true">成功</option><option value="false">失败</option>
+              </select></label>
+              <div class="filter-actions">
+                <button class="button primary" type="submit">搜索</button>
+                <button class="button secondary" type="reset">重置</button>
+              </div>
+            </form>
+            <div class="panel-heading">
+              <h2 id="admin-section-title">账号列表</h2>
+              <button class="button primary" type="button" id="admin-add">新建账号</button>
+            </div>
+            <p id="admin-status" class="list-status" role="status"></p>
+            <div class="table-scroll">
+              <table id="admin-table" hidden><thead id="admin-columns"></thead><tbody id="admin-rows"></tbody></table>
+            </div>
+            <div class="admin-pages" id="log-pages" hidden>
+              <button class="button secondary" type="button" id="log-newest">返回最新</button>
+              <button class="button secondary" type="button" id="log-more">更早的日志</button>
+            </div>
+          </section>
+        </section>
+        <section id="documents-view" aria-labelledby="documents-title" hidden>
+          <div class="page-intro">
+            <h1 id="documents-title">资料中心</h1>
+            <p>查看已入库的资料，按文件名或产品型号查找分块原文。</p>
+          </div>
+          <section class="panel collection-panel" aria-label="知识库管理">
+            <div class="panel-heading"><h2>知识库</h2>
+              <button type="button" id="library-create" class="button primary" hidden>＋ 新建知识库</button>
+            </div>
+            <div id="library-cards"></div>
+            <p class="collection-tip">选择知识库筛选下方资料。同一份资料可以关联多个库，无需重复上传。</p>
+          </section>
+          <section class="panel table-panel" aria-label="已入库资料">
+            <div class="panel-heading">
+              <h2>已入库资料 <span id="document-count" class="count"></span></h2>
+              <label class="sr-only" for="document-search">搜索文件名或产品型号</label>
+              <input type="search" id="document-search" placeholder="搜索文件名或产品型号">
+            </div>
+            <p id="documents-status" class="list-status" role="status"></p>
+            <div class="table-scroll" id="table-scroll" hidden>
+              <table>
+                <thead><tr><th scope="col">文件名</th><th scope="col">适用型号</th><th scope="col">分块策略</th><th scope="col">检索块数</th><th scope="col">操作</th></tr></thead>
+                <tbody id="document-rows"></tbody>
+              </table>
+            </div>
+            <button type="button" class="button secondary retry-documents" id="retry-documents" hidden>重新加载</button>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+  <dialog id="ops-dialog" aria-labelledby="ops-title">
+    <div class="dialog-heading"><h2 id="ops-title"></h2>
+      <button type="button" class="close-button" id="ops-close" aria-label="取消编辑">×</button>
+    </div>
+    <form id="ops-form" class="dialog-content">
+      <p id="ops-hint"></p>
+      <div id="article-fields">
+        <label>案例标题<input id="article-title" maxlength="100" placeholder="如 E03 后盖卡扣故障处理"></label>
+        <label>适用型号<input id="article-product" maxlength="64" placeholder="如 A100"></label>
+        <label>关联知识库<select id="article-library"></select></label>
+      </div>
+      <label id="ops-note-label" for="ops-note"></label>
+      <textarea id="ops-note" rows="5"></textarea>
+      <label id="review-label"><input type="checkbox" id="article-reviewed"> 已核实方案，并移除个人信息及内部信息</label>
+      <p class="form-status error" id="ops-error" role="alert"></p>
+      <div class="dialog-actions"><button type="submit" id="ops-submit" class="button primary"></button></div>
+    </form>
+  </dialog>
+  <dialog id="ticket-dialog" aria-labelledby="ticket-title">
+    <div class="dialog-heading"><h2 id="ticket-title"></h2>
+      <button class="close-button" id="ticket-dismiss" type="button" aria-label="关闭工单窗口">×</button>
+    </div>
+    <form id="ticket-form" class="dialog-content">
+      <div id="ticket-context"></div>
+      <label id="ticket-label" for="ticket-note"></label>
+      <textarea id="ticket-note" maxlength="1000" rows="3"></textarea>
+      <p id="ticket-error" class="form-status error" role="alert"></p>
+      <div class="dialog-actions" id="ticket-actions"></div>
+    </form>
+  </dialog>
+  <dialog id="library-dialog" aria-labelledby="library-editor-title">
+    <div class="dialog-heading"><h2 id="library-editor-title">新建知识库</h2>
+      <button type="button" class="close-button" id="library-close" aria-label="关闭知识库窗口">×</button>
+    </div>
+    <form id="library-form" class="dialog-content">
+      <label for="library-name">知识库名称</label>
+      <input id="library-name" type="text" maxlength="48" required placeholder="例如 产品安装指南">
+      <fieldset id="library-members"></fieldset>
+      <p class="form-status" id="library-message" role="status"></p>
+      <div class="dialog-actions"><button type="submit" class="button primary">保存知识库</button></div>
+    </form>
+  </dialog>
+  <dialog id="upload-dialog" aria-labelledby="upload-title">
+    <div class="dialog-heading"><h2 id="upload-title">上传资料</h2><button type="button" class="close-button" aria-label="关闭上传窗口">×</button></div>
+    <form id="upload-form" class="dialog-content">
+      <label class="file-control">选择文件
+        <input type="file" name="file" id="file" accept=".pdf,.doc,.docx,.xlsx,.xls,.ppt,.pptx,.txt,.md,.html,.htm,.csv" required>
+      </label>
+      <p class="field-hint">支持 PDF、Word、Excel、PPT、TXT、Markdown、HTML 和 CSV，单个文件不超过 20 MB。</p>
+      <label class="product-control" for="chunk-strategy">分块策略</label>
+      <select id="chunk-strategy" name="strategy" aria-describedby="strategy-hint">
+        <option value="structured">基于文档结构切分（默认）</option>
+        <option value="fixed">固定长度切分</option>
+        <option value="recursive">递归字符切分</option>
+        <option value="semantic">语义切分</option>
+        <option value="parent-child">父子分块</option>
+      </select>
+      <p class="field-hint" id="strategy-hint">保留标题及页码，优先沿段落和句子边界切分。适合带章节的手册。</p>
+      <label class="product-control" for="upload-product">适用型号 <span>选填</span></label>
+      <input id="upload-product" name="product" maxlength="64" placeholder="例如 A100">
+      <p class="field-hint">填写型号后，问答可限定在该型号的资料范围内。</p>
+      <p id="upload-status" class="form-status" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button secondary cancel-upload">取消</button>
+        <button type="submit" id="upload-submit" class="button primary">上传并建立索引</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="strategy-dialog" aria-labelledby="strategy-title">
+    <div class="dialog-heading">
+      <h2 id="strategy-title">更改分块策略</h2>
+      <button type="button" class="close-button" id="close-strategy" aria-label="关闭分块策略窗口">×</button>
+    </div>
+    <form id="strategy-form" class="dialog-content">
+      <p id="strategy-filename" class="document-name"></p>
+      <p id="current-strategy" class="field-hint"></p>
+      <label class="product-control" for="new-strategy">新分块策略</label>
+      <select id="new-strategy" name="strategy" aria-describedby="new-strategy-hint" autofocus></select>
+      <p id="new-strategy-hint" class="field-hint"></p>
+      <div id="strategy-original" hidden>
+        <label class="product-control" for="strategy-file">首次入库时的原文件</label>
+        <input id="strategy-file" name="file" type="file" aria-describedby="strategy-original-hint">
+        <p id="strategy-original-hint" class="field-hint">这份资料入库时只保存了分块。请补传原文件，系统会核对文件内容；补传成功后可直接更改策略。</p>
+      </div>
+      <p id="strategy-status" class="form-status" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" id="cancel-strategy">取消</button>
+        <button type="submit" class="button primary" id="submit-strategy">保存并重新分块</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-document-dialog" aria-labelledby="delete-document-title">
+    <div class="dialog-heading">
+      <h2 id="delete-document-title">删除资料</h2>
+      <button type="button" class="close-button" id="close-delete-document" aria-label="关闭删除窗口">×</button>
+    </div>
+    <form id="delete-document-form" class="dialog-content">
+      <p id="delete-document-name" class="document-name"></p>
+      <p id="delete-document-details" class="field-hint"></p>
+      <p class="delete-document-message">删除后，这份资料及其分块会从资料库和问答检索中移除。</p>
+      <p id="delete-document-status" class="form-status" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" id="cancel-delete-document" autofocus>取消</button>
+        <button type="submit" class="button danger">确认删除</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="chunks-dialog" class="chunks-dialog" aria-labelledby="chunks-title">
+    <div class="dialog-heading"><div><h2 id="chunks-title">文档分块</h2><p id="chunks-filename"></p></div><button type="button" class="close-button" aria-label="关闭分块窗口">×</button></div>
+    <div id="chunks-scroll" class="dialog-content chunks-scroll">
+      <p id="chunks-status" class="form-status" role="status"></p>
+      <div id="chunks-list"></div>
+      <div class="pagination" id="chunk-pages" hidden>
+        <button type="button" class="button secondary" id="previous-page">上一页</button>
+        <span id="chunk-page-label"></span>
+        <button type="button" class="button secondary" id="next-page">下一页</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="admin-dialog" aria-labelledby="admin-dialog-title">
+    <div class="dialog-heading"><h2 id="admin-dialog-title"></h2><button type="button" class="close-button" id="close-admin-dialog" aria-label="关闭管理窗口">×</button></div>
+    <form id="admin-form" class="dialog-content">
+      <div id="admin-fields"></div>
+      <p id="admin-form-status" class="form-status" role="status"></p>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" id="cancel-admin">取消</button>
+        <button class="button primary" id="admin-save" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+  <p id="notice" class="notice" role="status" hidden></p>
+</body>
+</html>
